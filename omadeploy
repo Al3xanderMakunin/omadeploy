@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/makunin.omadeploy/dokploy.ts" "$@"

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "makunin.omadeploy",
+  "name": "OmaDeploy",
+  "version": "1.0.0",
+  "author": "Makunin",
+  "description": "Dokploy project overview and deployments",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "OmaDeploy",
+    "description": "Dokploy project overview and deployments",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
