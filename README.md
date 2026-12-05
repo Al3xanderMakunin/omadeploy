@@ -2,6 +2,8 @@
 
 [Русская версия](README.ru.md)
 
+![OmaDeploy preview showing Dokploy services in the Omarchy bar](preview.webp)
+
 Omarchy 4.5 or 4.6+ bar widget for Dokploy. The popup shows project
 and service counts, lets you search by name, project or environment, and can
 request a deployment for an application or a Compose stack after confirmation.

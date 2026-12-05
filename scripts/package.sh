@@ -10,7 +10,7 @@ fi
 
 mkdir -p dist
 archive="omadeploy-$version.tar.gz"
-files=(LICENSE README.md README.ru.md CHANGELOG.md install.sh omadeploy
+files=(LICENSE README.md README.ru.md preview.webp CHANGELOG.md install.sh omadeploy
        manifest.json BarWidget.qml
        dokploy.ts i18n/en.json i18n/ru.json)
 tar --sort=name --format=gnu --mtime='@0' --owner=0 --group=0 --numeric-owner \
