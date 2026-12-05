@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actionRequest, appendedLogs, configuredInstances, deploymentHistory, inventory, metricSample, originOf, resolveService, safeLogs } from './makunin.omadeploy/dokploy.ts';
+import { actionRequest, appendedLogs, configuredInstances, deploymentHistory, inventory, metricSample, originOf, resolveService, safeLogs } from './dokploy.ts';
 
 test('accepts only HTTPS origins for API credentials', () => {
   assert.equal(originOf('https://example.com/'), 'https://example.com');

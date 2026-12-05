@@ -1,13 +1,13 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
+import qs.Ui as Ui
 
-BarWidget {
+Ui.BarWidget {
   id: root
   moduleName: "makunin.omadeploy"
   implicitWidth: button.implicitWidth
@@ -15,6 +15,12 @@ BarWidget {
 
   property bool popupOpen: false
   readonly property bool opened: popupOpen
+  // Omarchy 4.5 does not expose underFullscreen on BarWidget.
+  // qmllint disable missing-property
+  readonly property bool covered: "underFullscreen" in root && root["underFullscreen"] === true
+  // qmllint enable missing-property
+
+  onCoveredChanged: { if (covered) close() }
   property var selected: null
   property var instances: []
   property string instanceOrigin: ""
@@ -35,7 +41,7 @@ BarWidget {
   readonly property string helper: decodeURIComponent(Qt.resolvedUrl("dokploy.ts").toString().replace(/^file:\/\//, ""))
 
   function open() {
-    if (popupOpen) return
+    if (popupOpen || covered) return
     popupOpen = true
     if (!snapshot || issue !== "") loadInstances()
     Qt.callLater(() => { if (popupOpen) search.forceActiveFocus() })
@@ -163,14 +169,23 @@ BarWidget {
     }
   }
 
+  // The shell exposes these token groups as QtObject, so qmllint cannot see
+  // the properties declared on their instances.
+  // qmllint disable missing-property
+  readonly property color popupTextColor: Commons.Color.popups.text
+  readonly property string popupFontFamily: Commons.Style.font.family
+  readonly property int popupBodySize: Commons.Style.font.body
+  readonly property int popupSubtitleSize: Commons.Style.font.subtitle
+  // qmllint enable missing-property
+
   component PopupText: Text {
     textFormat: Text.PlainText
-    color: Commons.Color.popups.text
-    font.family: Style.font.family
-    font.pixelSize: Style.font.body
+    color: root.popupTextColor
+    font.family: root.popupFontFamily
+    font.pixelSize: root.popupBodySize
   }
 
-  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   Component.onCompleted: loadInstances()
 
@@ -194,11 +209,12 @@ BarWidget {
     onExited: function() { root.receive(output.text) }
   }
 
-  WidgetButton {
+  Ui.WidgetButton {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.snapshot && root.issue === "" ? strings.t("bar")
+    text: root.vertical ? "\u{F0D35}"
+      : root.snapshot && root.issue === "" ? strings.t("bar")
       .arg(Commons.I18n.formatNumber(root.snapshot.done))
       .arg(Commons.I18n.formatNumber(root.snapshot.total)) : "Dokploy"
     active: root.issue === "generic" || root.issue === "denied" ||
@@ -214,19 +230,19 @@ BarWidget {
     }
   }
 
-  PopupCard {
+  Ui.PopupCard {
     id: popup
     anchorItem: root
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: popup.fittedContentWidth(Style.space(580))
+    contentWidth: popup.fittedContentWidth(Commons.Style.space(580))
     contentHeight: popup.fittedContentHeight(content.implicitHeight)
 
     ColumnLayout {
       id: content
       width: parent.width
-      spacing: Style.space(8)
+      spacing: Commons.Style.space(8)
 
       Shortcut {
         sequence: "Escape"
@@ -240,15 +256,15 @@ BarWidget {
         PopupText {
           Layout.fillWidth: true
           text: strings.t("title")
-          font.pixelSize: Style.font.subtitle
+          font.pixelSize: root.popupSubtitleSize
           font.bold: true
         }
-        Button {
+        Ui.Button {
           text: strings.t("refresh")
           enabled: !api.running && !root.pending
           onClicked: root.refresh()
         }
-        Button {
+        Ui.Button {
           visible: root.snapshot !== null
           text: strings.t("dashboard")
           onClicked: Qt.openUrlExternally(root.snapshot.origin)
@@ -288,19 +304,19 @@ BarWidget {
           currentIndex: Math.max(0, root.instances.indexOf(root.instanceOrigin))
           onActivated: function(index) { root.switchInstance(root.instances[index]) }
         }
-        Button {
+        Ui.Button {
           visible: root.page !== "services"
           text: strings.t("back")
           onClicked: root.page = "services"
         }
-        Button {
+        Ui.Button {
           visible: root.snapshot !== null
           enabled: !api.running && !root.pending && root.issue === ""
           text: strings.t("history")
           selected: root.page === "history"
           onClicked: root.showDetails("history")
         }
-        Button {
+        Ui.Button {
           visible: root.snapshot !== null
           enabled: !api.running && !root.pending && root.issue === ""
           text: strings.t("servers")
@@ -320,37 +336,38 @@ BarWidget {
         id: details
         visible: root.page !== "services"
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(count, 6) * Style.space(45)
+        Layout.preferredHeight: Math.min(count, 6) * Commons.Style.space(45)
         model: root.detailRows
         clip: true
         Controls.ScrollBar.vertical: Controls.ScrollBar {}
         delegate: RowLayout {
+          id: detailRow
           required property var modelData
-          width: details.width - Style.space(12)
-          height: Style.space(45)
+          width: details.width - Commons.Style.space(12)
+          height: Commons.Style.space(45)
           ColumnLayout {
             Layout.fillWidth: true
             PopupText {
               Layout.fillWidth: true
               elide: Text.ElideRight
               font.bold: true
-              text: modelData.service || modelData.name || modelData.title
+              text: detailRow.modelData.service || detailRow.modelData.name || detailRow.modelData.title
             }
             PopupText {
               Layout.fillWidth: true
               elide: Text.ElideRight
               text: root.page === "history"
-                ? [strings.t("status." + modelData.status), modelData.createdAt
-                  ? Qt.locale(Commons.I18n.formatLocale).toString(new Date(modelData.createdAt), "yyyy-MM-dd HH:mm") : ""]
+                ? [strings.t("status." + detailRow.modelData.status), detailRow.modelData.createdAt
+                  ? Qt.locale(Commons.I18n.formatLocale).toString(new Date(detailRow.modelData.createdAt), "yyyy-MM-dd HH:mm") : ""]
                   .filter(Boolean).join(" · ")
-                : strings.t(["active", "inactive"].includes(modelData.status) ? "server." + modelData.status : "status.unknown")
+                : strings.t(["active", "inactive"].includes(detailRow.modelData.status) ? "server." + detailRow.modelData.status : "status.unknown")
             }
           }
-          Button {
-            visible: root.page === "servers" && modelData.monitored === true
+          Ui.Button {
+            visible: root.page === "servers" && detailRow.modelData.monitored === true
             enabled: !api.running
             text: strings.t("metrics")
-            onClicked: root.readMetrics(modelData.id)
+            onClicked: root.readMetrics(detailRow.modelData.id)
           }
         }
       }
@@ -378,21 +395,21 @@ BarWidget {
         }
         onAccepted: { if (services.count > 0) root.select(services.model[0]) }
         placeholderText: strings.t("search")
-        font.family: Style.font.family
-        font.pixelSize: Style.font.body
-        color: Commons.Color.popups.text
-        placeholderTextColor: Commons.Color.popups.text
+        font.family: root.popupFontFamily
+        font.pixelSize: root.popupBodySize
+        color: root.popupTextColor
+        placeholderTextColor: root.popupTextColor
         background: Rectangle {
           color: "transparent"
-          border.color: Commons.Color.popups.text
-          radius: Style.space(4)
+          border.color: root.popupTextColor
+          radius: Commons.Style.space(4)
         }
       }
 
       ListView {
         Layout.fillWidth: true
         visible: !root.viewingLogs && root.page === "services"
-        Layout.preferredHeight: Math.min(count, 7) * Style.space(45)
+        Layout.preferredHeight: Math.min(count, 7) * Commons.Style.space(45)
         clip: true
         model: {
           if (!root.snapshot) return []
@@ -404,31 +421,32 @@ BarWidget {
         id: services
         Controls.ScrollBar.vertical: Controls.ScrollBar {}
         delegate: RowLayout {
+          id: serviceRow
           required property var modelData
-          width: services.width - Style.space(12)
-          height: Style.space(45)
+          width: services.width - Commons.Style.space(12)
+          height: Commons.Style.space(45)
           ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
             PopupText {
               Layout.fillWidth: true
               elide: Text.ElideRight
-              text: modelData.name || modelData.kind
+              text: serviceRow.modelData.name || serviceRow.modelData.kind
               font.bold: true
             }
             PopupText {
               Layout.fillWidth: true
               elide: Text.ElideRight
-              text: [modelData.project, modelData.environment, strings.t("status." + modelData.status)]
+              text: [serviceRow.modelData.project, serviceRow.modelData.environment, strings.t("status." + serviceRow.modelData.status)]
                 .filter(Boolean).join(" / ")
             }
           }
-          Button {
+          Ui.Button {
             enabled: !root.pending
-            selected: root.selected !== null && root.selected.id === modelData.id &&
-              root.selected.kind === modelData.kind && root.selected.id !== ""
+            selected: root.selected !== null && root.selected.id === serviceRow.modelData.id &&
+              root.selected.kind === serviceRow.modelData.kind && root.selected.id !== ""
             text: strings.t("actions")
-            onClicked: root.select(modelData)
+            onClicked: root.select(serviceRow.modelData)
           }
         }
       }
@@ -458,7 +476,7 @@ BarWidget {
           model: root.selected && root.selected.deployable
             ? (root.selected.kind === "application" && root.selected.appName
               ? ["deploy", "restart", "start", "stop"] : ["deploy", "start", "stop"]) : []
-          Button {
+          Ui.Button {
             required property string modelData
             enabled: !api.running && root.issue === ""
             text: strings.t(modelData)
@@ -469,7 +487,7 @@ BarWidget {
             }
           }
         }
-        Button {
+        Ui.Button {
           visible: root.selected !== null && root.selected.kind === "application" && root.selected.id !== ""
           enabled: !api.running
           text: strings.t("logs")
@@ -483,7 +501,7 @@ BarWidget {
 
       RowLayout {
         visible: root.viewingLogs
-        Button {
+        Ui.Button {
           text: strings.t("back")
           onClicked: {
             root.viewingLogs = false
@@ -491,7 +509,7 @@ BarWidget {
             root.logsIssue = ""
           }
         }
-        Button {
+        Ui.Button {
           text: strings.t("refresh")
           enabled: !api.running
           onClicked: root.readLogs()
@@ -506,7 +524,7 @@ BarWidget {
       Controls.ScrollView {
         visible: root.viewingLogs
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(Style.space(280), Math.max(Style.space(100), popup.availableCardHeight / 2))
+        Layout.preferredHeight: Math.min(Commons.Style.space(280), Math.max(Commons.Style.space(100), popup.availableCardHeight / 2))
         clip: true
         Controls.TextArea {
           readOnly: true
@@ -514,9 +532,9 @@ BarWidget {
           textFormat: TextEdit.PlainText
           text: root.logs || (api.running ? "" : strings.t("logs.empty"))
           wrapMode: TextEdit.Wrap
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
-          color: Commons.Color.popups.text
+          font.family: root.popupFontFamily
+          font.pixelSize: root.popupBodySize
+          color: root.popupTextColor
           background: null
         }
       }
@@ -531,11 +549,11 @@ BarWidget {
       RowLayout {
         visible: root.pending !== null
         Layout.alignment: Qt.AlignRight
-        Button {
+        Ui.Button {
           text: strings.t("cancel")
           onClicked: root.pending = null
         }
-        Button {
+        Ui.Button {
           text: root.pending ? strings.t("confirm." + root.action) : ""
           onClicked: root.submitAction()
         }

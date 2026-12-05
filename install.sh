@@ -3,7 +3,6 @@ set -eu
 
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 plugin_id=makunin.omadeploy
-source_plugin="$source_dir/$plugin_id"
 plugin_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/$plugin_id"
 bin_dir="${OMADEPLOY_BIN_DIR:-$HOME/.local/bin}"
 
@@ -14,11 +13,13 @@ esac
 
 command -v node >/dev/null
 command -v secret-tool >/dev/null
-omarchy plugin validate "$source_plugin"
+omarchy plugin validate "$source_dir"
 install -d "$plugin_dir/i18n" "$bin_dir"
 
 for file in dokploy.ts i18n/en.json i18n/ru.json BarWidget.qml manifest.json; do
-  install -m 0644 "$source_plugin/$file" "$plugin_dir/$file"
+  if ! [ "$source_dir/$file" -ef "$plugin_dir/$file" ]; then
+    install -m 0644 "$source_dir/$file" "$plugin_dir/$file"
+  fi
 done
 install -m 0755 "$source_dir/omadeploy" "$bin_dir/omadeploy"
 

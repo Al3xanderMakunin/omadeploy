@@ -23,3 +23,11 @@ test ! -e "$config"
 printf '%s\n' '{"origin":"https://fixture.example"}' > "$config"
 "$package/install.sh" --no-enable
 "$work/bin/omadeploy" instances | grep -Fx '["https://fixture.example"]'
+
+# Marketplace checkouts are already inside their final plugin directory.
+export XDG_CONFIG_HOME="$work/marketplace-config"
+checkout="$XDG_CONFIG_HOME/omarchy/plugins/makunin.omadeploy"
+mkdir -p "$checkout"
+tar -xzf "$archive" -C "$checkout" --strip-components=1
+"$checkout/install.sh" --no-enable
+"$work/bin/omadeploy" --help | grep '^Usage: omadeploy'

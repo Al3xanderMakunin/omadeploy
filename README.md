@@ -2,7 +2,7 @@
 
 [Русская версия](README.ru.md)
 
-Omarchy 4.6 bar widget for Dokploy. The popup shows project
+Omarchy 4.5 or 4.6+ bar widget for Dokploy. The popup shows project
 and service counts, lets you search by name, project or environment, and can
 request a deployment for an application or a Compose stack after confirmation.
 
@@ -12,7 +12,7 @@ the request. Refresh to check its outcome.
 
 ## Install
 
-Requires Omarchy 4.6, Node.js 22.18+ with built-in TypeScript support and
+Requires Omarchy 4.5 or 4.6+, Node.js 22.18+ with built-in TypeScript support and
 `secret-tool` with a running Secret Service provider.
 
 Download the versioned archive and its SHA-256 checksum from the GitHub
@@ -31,6 +31,14 @@ Run the same installer for updates. It preserves `instance.json`, saved API
 keys, and an existing bar position. If the popup still shows the older
 interface, run `omarchy restart shell` in an unlocked session. Pass
 `--no-enable` to copy the plugin and CLI without changing the bar.
+
+For a fresh Marketplace installation, add the repository through Omarchy,
+then run the bundled installer to install the CLI and place the widget:
+
+```sh
+omarchy plugin add https://github.com/Al3xanderMakunin/omadeploy.git
+"${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/makunin.omadeploy/install.sh"
+```
 
 ## Connect Dokploy
 
@@ -147,3 +155,11 @@ to check installation and settings preservation from an extracted archive.
 Run `bash scripts/package.sh` to build the archive and checksum under `dist/`.
 A tag matching the manifest version triggers CI and creates a draft release
 for review in GitHub.
+
+
+## Removal
+
+Back up `instance.json` from the plugin directory if you want to keep your
+instance configuration. Run `omarchy plugin remove makunin.omadeploy` and
+remove the `omadeploy` launcher from `~/.local/bin` (or `OMADEPLOY_BIN_DIR`).
+Saved API keys can be removed separately through your Secret Service provider.

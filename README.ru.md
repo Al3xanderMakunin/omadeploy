@@ -2,7 +2,7 @@
 
 [English version](README.md)
 
-OmaDeploy — виджет Omarchy 4.6 для Dokploy. Он показывает статистику проектов
+OmaDeploy — виджет Omarchy 4.5 и 4.6+ для Dokploy. Он показывает статистику проектов
 и сервисов, историю деплоев и список серверов. Из панели можно найти сервис,
 посмотреть логи приложения и подтвердить операцию с приложением или Compose-стеком.
 
@@ -12,7 +12,7 @@ OmaDeploy — виджет Omarchy 4.6 для Dokploy. Он показывает
 
 ## Установка
 
-Нужны Omarchy 4.6, Node.js 22.18 или новее и `secret-tool` с работающим
+Нужны Omarchy 4.5 или 4.6+, Node.js 22.18 или новее и `secret-tool` с работающим
 поставщиком Secret Service.
 
 Скачайте архив и SHA-256 из релиза GitHub. В каталоге загрузок выполните:
@@ -30,6 +30,14 @@ cd omadeploy-1.0.0
 API-ключи и положение виджета в панели. Если Omarchy всё ещё показывает
 старый интерфейс, выполните `omarchy restart shell` в разблокированной сессии.
 Параметр `--no-enable` копирует плагин и CLI без изменений панели.
+
+Для новой установки из Marketplace добавьте репозиторий через Omarchy,
+затем запустите комплектный установщик, чтобы добавить CLI и виджет на панель:
+
+```sh
+omarchy plugin add https://github.com/Al3xanderMakunin/omadeploy.git
+"${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/makunin.omadeploy/install.sh"
+```
 
 ## Подключение Dokploy
 
@@ -140,3 +148,11 @@ bash scripts/package.sh
 
 Архив и контрольная сумма появятся в `dist/`. Тег, совпадающий с версией
 манифеста, запускает CI и создаёт черновик релиза GitHub.
+
+
+## Удаление
+
+Скопируйте `instance.json` из каталога плагина, если хотите сохранить настройки
+подключения. Выполните `omarchy plugin remove makunin.omadeploy` и удалите
+файл запуска `omadeploy` из `~/.local/bin` или `OMADEPLOY_BIN_DIR`.
+Сохранённые ключи можно отдельно удалить через менеджер Secret Service.
