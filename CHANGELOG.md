@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Pin GitHub Actions to full commit SHAs.
+- Publish a signed build provenance attestation for the release archive and
+  document how to verify it before installation.
+
 ## 1.0.0
 
 - Add a versioned installation archive, checksum, and upgrade-preserving installer.

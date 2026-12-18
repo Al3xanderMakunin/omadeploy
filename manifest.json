@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "makunin.omadeploy",
   "name": "OmaDeploy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Makunin",
   "description": "Dokploy project overview and deployments",
   "kinds": ["bar-widget"],
