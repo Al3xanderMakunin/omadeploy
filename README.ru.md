@@ -17,14 +17,24 @@ OmaDeploy — виджет Omarchy 4.5 и 4.6+ для Dokploy. Он показы
 Нужны Omarchy 4.5 или 4.6+, Node.js 22.18 или новее и `secret-tool` с работающим
 поставщиком Secret Service.
 
-Скачайте архив и SHA-256 из релиза GitHub. В каталоге загрузок выполните:
+Скачайте архив из релиза GitHub. Перед установкой проверьте подписанную
+аттестацию сборки через авторизованный [GitHub CLI](https://cli.github.com/).
+В каталоге загрузок выполните:
 
 ```sh
-sha256sum -c omadeploy-1.0.0.tar.gz.sha256
-tar -xzf omadeploy-1.0.0.tar.gz
-cd omadeploy-1.0.0
+gh attestation verify omadeploy-1.0.1.tar.gz \
+  --repo Al3xanderMakunin/omadeploy \
+  --signer-workflow Al3xanderMakunin/omadeploy/.github/workflows/ci.yml \
+  --source-ref refs/tags/v1.0.1 \
+  --deny-self-hosted-runners &&
+tar -xzf omadeploy-1.0.1.tar.gz &&
+cd omadeploy-1.0.1 &&
 ./install.sh
 ```
+
+Аттестация связывает архив с этим репозиторием, его workflow выпуска и тегом
+версии. Файл `.sha256` создаётся той же сборкой, поэтому он выявляет только
+повреждение при загрузке и не подтверждает происхождение архива.
 
 Из локальной копии репозитория запустите `./install.sh` в каталоге проекта.
 
@@ -149,7 +159,7 @@ bash scripts/package.sh
 ```
 
 Архив и контрольная сумма появятся в `dist/`. Тег, совпадающий с версией
-манифеста, запускает CI и создаёт черновик релиза GitHub.
+манифеста, запускает CI, аттестует архив и создаёт черновик релиза GitHub.
 
 
 ## Удаление

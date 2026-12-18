@@ -17,15 +17,24 @@ the request. Refresh to check its outcome.
 Requires Omarchy 4.5 or 4.6+, Node.js 22.18+ with built-in TypeScript support and
 `secret-tool` with a running Secret Service provider.
 
-Download the versioned archive and its SHA-256 checksum from the GitHub
-release. From the download directory:
+Download the versioned archive from the GitHub release. Verify its signed build
+provenance with an authenticated [GitHub CLI](https://cli.github.com/) before
+installing. From the download directory:
 
 ```sh
-sha256sum -c omadeploy-1.0.0.tar.gz.sha256
-tar -xzf omadeploy-1.0.0.tar.gz
-cd omadeploy-1.0.0
+gh attestation verify omadeploy-1.0.1.tar.gz \
+  --repo Al3xanderMakunin/omadeploy \
+  --signer-workflow Al3xanderMakunin/omadeploy/.github/workflows/ci.yml \
+  --source-ref refs/tags/v1.0.1 \
+  --deny-self-hosted-runners &&
+tar -xzf omadeploy-1.0.1.tar.gz &&
+cd omadeploy-1.0.1 &&
 ./install.sh
 ```
+
+The attestation ties the archive to this repository, its release workflow and
+the version tag. The `.sha256` file comes from the same build, so it only
+detects a corrupted download and does not prove the archive's origin.
 
 From a repository checkout, run `./install.sh` in the project directory.
 
@@ -155,8 +164,8 @@ The server then has a **Metrics** button in the popup. The plugin reads
 Run `node dokploy.test.ts` for client tests and `bash scripts/test-package.sh`
 to check installation and settings preservation from an extracted archive.
 Run `bash scripts/package.sh` to build the archive and checksum under `dist/`.
-A tag matching the manifest version triggers CI and creates a draft release
-for review in GitHub.
+A tag matching the manifest version triggers CI, attests the archive and creates
+a draft release for review in GitHub.
 
 
 ## Removal
